@@ -59,6 +59,9 @@ SCREEN_TOPIC = "/esp32/screen"
 # Topic the Signal Hunter panel publishes commands on
 COMMAND_TOPIC = "/esp32/cmd"
 
-# --- SERIAL BAUD ---
+# --- Serial connection to the ESP32 ---
+# The ESP32-C3's built-in USB ignores the baud rate, but pyserial still
+# needs a value. 115200 is the standard default.
+SERIAL_BAUD = 115200
 # USB vendor ID for Espressif chips. Used to find the ESP32's port automatically.
 ESPRESSIF_USB_VID = 0x303A

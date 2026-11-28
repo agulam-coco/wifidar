@@ -14,6 +14,7 @@ Topics published:
     
 Topics received (published by the Signal Hunter panel):
     /esp32/cmd      JSON            {"action": "track", "id": ...} or {"action": "stop"}
+    /esp32/cmd_log  JSON            every command sent to the ESP32, for replays
 
 Usage:
     python bridge.py                             real ESP32, port found automatically
@@ -324,19 +325,23 @@ def main() -> None:
         recording = foxglove.open_mcap(str(record_path), allow_overwrite=True)
         log_event(f"Recording to {record_path.name}")
 
-    # Start the camera on its own thread so it never waits on the ESP32
+    
     camera_thread = None
-    if args.camera != "none":
-        source = camera.FakeWebcam() if args.camera == "fake" else camera.Webcam(args.camera_index)
-        camera_thread = camera.CameraPublisher(source)
-        camera_thread.start()
-        log_event(f"Camera started: {args.camera}")
-
-    device = open_device(args)
-    print(f"In Foxglove: Open connection > Foxglove WebSocket > ws://localhost:{config.WS_PORT}")
-    print("Press Ctrl+C to stop.")
+    device = None
 
     try:
+        # Start the camera on its own thread so it never waits on the ESP32
+        camera_thread = None
+        if args.camera != "none":
+            source = camera.FakeWebcam() if args.camera == "fake" else camera.Webcam(args.camera_index)
+            camera_thread = camera.CameraPublisher(source)
+            camera_thread.start()
+            log_event(f"Camera started: {args.camera}")
+    
+        device = open_device(args)
+        print(f"In Foxglove: Open connection > Foxglove WebSocket > ws://localhost:{config.WS_PORT}")
+        print("Press Ctrl+C to stop.")
+            
         while True:
             if listener.resend_events.is_set():
                 listener.resend_events.clear()

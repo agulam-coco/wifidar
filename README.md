@@ -8,7 +8,7 @@ Wi-Fi as a robot sensor, with Foxglove as two-way mission control.
 
 | Folder | Contents |
 |---|---|
-| `firmware/` | ESP32 firmware (Arduino, C++) |
+| `firmware/` | ESP32 firmware (ESP-IDF, C) |
 | `bridge/` | Python bridge between the ESP32 and Foxglove |
 | `extension/` | Signal Hunter, a custom Foxglove panel (TypeScript, React) |
 | `foxglove/` | Exported Foxglove layout |
