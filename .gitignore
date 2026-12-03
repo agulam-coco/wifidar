@@ -1,4 +1,4 @@
-# ---------------------------------------------------------------
+#---------------------------------------------------------------
 # Files git should never track for this project.
 # Rule of thumb: ignore anything generated or downloaded,
 # since anyone can recreate it from the source code.
@@ -41,3 +41,7 @@ firmware/wifidar/sdkconfig
 firmware/wifidar/sdkconfig.old
 # Downloaded libraries, recreated from idf_component.yml
 firmware/wifidar/managed_components/
+
+
+# --- Environment ---
+.env

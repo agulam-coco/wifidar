@@ -204,14 +204,18 @@ def handle_track(message: dict) -> None:
     net_id = private_id(message["bssid"])
     label = known_networks.get(net_id, {}).get("label", net_id)  # fall back to the ID
     
-    foxglove.log("/wifi/tracked", {
+    tracked = {
         "id": net_id,
         "label": label,
         "rssi": message["rssi"],
-        "raw_rssi": message["raw_rssi"],
         "percent": message["percent"],
         "found": message["found"],
-    })
+    }
+    # Leave raw_rssi out when the network was missed this scan,
+    # so the Plot shows a gap instead of a fake drop to the floor
+    if message["found"]:
+        tracked["raw_rssi"] = message["raw_rssi"]
+    foxglove.log("/wifi/tracked", tracked)
 
     # The real screen shows the finder ring in track mode
     publish_screen(screen_twin.finder_screen(
@@ -361,7 +365,10 @@ def main() -> None:
         # get logged after the file is closed
         if camera_thread is not None:
             camera_thread.stop()
-        device.close()
+        
+        if device is not None:
+            device.close()
+            
         if recording is not None:
             # Writes the MCAP index. Skipping this can leave a broken file.
             recording.close()
