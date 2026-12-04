@@ -107,8 +107,11 @@ So Python defined `main()` but never called it, and the program just ended. Easy
 
 **Learned:** the MCAP index gets written when the file closes. If the program gets killed without closing it, the file can come out broken. That's why the close is in `finally`, and why I always stop with Ctrl+C.
 
-<!-- TODO: add a screenshot of a replay with the timeline visible -->
-<!-- ![Replay with timeline](images/step5-replay.png) -->
+![Replaying the demo recording, timeline at the bottom](images/step5-replay.png)
+
+(That screenshot is from the end of the project, replaying the demo from
+Step 12. The tab says `demo_walk.mcap` and Signal Hunter says "replay,
+tracking off.")
 
 ---
 
@@ -195,6 +198,14 @@ button exists, so that's where the preview above came from.
 
 Now a replay shows the radar, the camera, the plots, and what the ESP32's
 screen was showing, all on the same timeline.
+
+**Correction (found in Step 11).** My "10 seconds per frame" math assumed
+115200 baud, but the C3's built-in USB ignores the baud rate and runs much
+faster. The twin still wins, for better reasons: LVGL only keeps 24 rows of
+the screen in memory at a time (`buffer_size` in `display.c`), so there's
+no full frame to send, and streaming pixels would compete with scan
+messages on the same USB link. The twin also works with the fake ESP32,
+which pixel streaming never could.
 
 ---
 
@@ -379,6 +390,8 @@ Smoothing works the same as in the fake: `0.7 * old + 0.3 * new`. Using
 `float` instead of `double` matters here, since the C3 has no hardware
 for `double` math.
 
+---
+
 ## Step 10C: The round screen
 
 The real screen now shows the same two screens as the twin: radar rings
@@ -387,6 +400,12 @@ from Watch My Tokens (GC9A01 over SPI, drawn with LVGL 9), since I
 already knew those pins and settings work on this board.
 
 ![Real screen next to the screen twin](images/step10c-screen-vs-twin.jpg)
+
+![The board scanning on its own next to Foxglove](images/step10c-board-and-foxglove.jpg)
+
+(In that photo the laptop is running the fake ESP32, so the two counts
+matching is a coincidence. The board was just powered over USB, scanning
+my home network on its own. Same screens, two different sources of data.)
 
 **The LVGL lock.** LVGL redraws the screen on its own FreeRTOS task. If
 my code changed a label while LVGL was halfway through drawing it, I'd
@@ -411,6 +430,123 @@ sending pixels.
 
 ---
 
+---
+
+## Step 11: Talking to the real ESP32
+
+Swapped the fake ESP32 for the real one. The bridge finds the board on
+its own, opens the USB port, and reads the same JSON lines the fake was
+sending. Track and Stop in Signal Hunter go all the way down to the
+device, and the finder ring shows up on the round screen.
+
+![The real board scanning](images/step11-esp32-scan.jpg)
+
+**Finding the board.** `esp32_serial.py` looks for a USB device with
+Espressif's vendor ID (`0x303A`), so I never type `/dev/cu.usbmodem...`.
+If it finds nothing, it lists every port it does see.
+
+**Same interface, again.** `SerialESP32` has the same `readline()`,
+`write()` and `close()` as `FakeESP32`, so nothing else in the bridge
+changed. This is the payoff of building the fake first in Step 2.
+
+**DTR and RTS.** On the C3's built-in USB, those two serial signals
+control reset and boot mode. Leaving them on can reset the chip the
+moment the port opens, so they're set off before opening.
+
+**Half lines.** A serial read can return half a message, so the bridge
+buffers bytes until it sees a newline, with a size cap so garbage can't
+grow forever.
+
+**What went wrong**
+- The Mac couldn't see the board through my USB hub at first. The
+  scan count was on the screen, so it had power, but no
+  `/dev/cu.usbmodem` showed up. Power isn't data.
+- Review caught that `open_device()` ran before the `try` block. If the
+  board was unplugged, the bridge quit without closing the MCAP and left
+  a broken recording. Everything that can fail now lives inside `try`, so
+  `finally` always cleans up. When I actually hit that case, cleanup
+  crashed on `device.close()` with `device` still `None`, so that's
+  guarded too.
+- Leftovers from the original Arduino plan: README said Arduino, and the
+  template's `scan.c` was still in `main/`. Cleaned out.
+
+Steps 3 through 10 were all tested against fakes. This is the first time
+the whole loop is real: radio → firmware → USB → bridge → Foxglove →
+panel → bridge → USB → firmware → screen.
+
+![Real device tracking, next to the twin](images/step11-tracking-live.png)
+
+---
+
+## Step 12: Recording the demo (and the bug it found)
+
+I'm in a dorm, so there's no home router to track. I used my phone's
+hotspot as the beacon instead, which turned out better: I control it,
+and I can move it. Overhead webcam on the ESP32, phone face down next to
+it, and a metal Uno tin to block the signal. Covering the phone drops it
+from about -25 dBm to about -65, and the finder ring, the twin, and the
+Plot all follow it down and back up.
+
+![Demo setup](images/step12-demo-setup.jpg)
+
+**2.4 GHz only.** The C3's radio can't hear 5 GHz at all, so half the
+campus access points don't exist to it. On the iPhone I had to turn on
+Maximize Compatibility to put the hotspot on 2.4 GHz.
+
+**Tracked the wrong network, twice.** Campus APs at -66 dBm looked fine
+until I realized a phone a few centimeters away should read around -25.
+The giveaway was it showing a hash instead of my name.
+
+**The real bug.** After I put the phone in the tin, the finder said
+"searching..." forever, even after I took it out. In the scan list
+afterward, the phone was there on **channel 1**, but I'd started tracking
+it on **channel 6**. Phone hotspots switch channels, and finder mode
+only listened on the original one.
+
+Fix: on every 3rd miss in a row, sweep all channels (channel 0 in
+`wifi_scan_config_t`) for the same BSSID and follow it to its new
+channel. Every 3rd miss, not every miss, because a full sweep takes
+about 1.5 s, and the quick one-channel scans in between keep the ring
+updating while the phone is covered. Everything worked against the fake;
+this only shows up with real radios.
+
+![Signal dropping and recovering](images/step12-tin-drop.png)
+
+![Both covers, both recoveries](images/step12-drop-and-recover.png)
+
+**Two tools for recordings**, in `tools/`:
+- `privacy_check.py` reads every message in an MCAP file and flags raw
+  MAC addresses or any text I tell it to look for. Its first run flagged
+  my name in `/camera/webcam`, which was a false positive: compressed
+  JPEG bytes are basically random, so a three-letter string shows up by
+  chance. It skips image topics now, and I check frames by eye instead.
+- `trim_recording.py` cuts a recording down to the part where something
+  happens. It finds my Track and Stop clicks in `/esp32/cmd_log` and keeps
+  a few seconds on either side. The command log I added in Step 9 for
+  replays ended up being the bookmark the trimmer needed.
+
+**Plot gaps, the honest way.** When the ESP32 misses the network for one
+scan, the raw reading used to drop to -100 and looked like a fake cliff.
+Now the bridge leaves `raw_rssi` out on a miss, so the Plot only shows
+real readings.
+
+**Small stuff.** `.env` files aren't Python, so a list in brackets
+silently doesn't load. And iPhone names use a curly apostrophe (`’`), not
+the straight one I typed, so the names never matched.
+
+**Something replay showed me.** When I played `demo_walk.mcap` back,
+Signal Hunter showed the network list the whole time instead of the
+tracking card. The panel only knows it's tracking because I clicked
+Track, and that click lives in React state, not in the recording. The
+click *is* in the recording though, on `/esp32/cmd_log`. So the fix is
+for the panel to also watch `/esp32/cmd_log` and rebuild the tracking
+state from it during a replay. Haven't done it yet, but it's a good
+example of the difference between "state in my UI" and "state in the
+data."
+
+![Everything I used: C920 webcam, the Uno tin, the ESP32, a USB hub](images/step12-parts.jpg)
+
+---
 
 ## Design note: adding a camera
 
@@ -433,7 +569,7 @@ Foxglove already lines up every topic by timestamp, so if I add a camera topic, 
 - over serial at 115200 baud, that's about 11.5 KB per second
 - so roughly **10 seconds per frame**
 
-Way too slow. And the display library draws straight to the screen without keeping a copy in memory anyway.
+Way too slow. And the display library draws straight to the screen without keeping a copy in memory anyway. (The baud math turned out to be wrong, see the correction in Step 7, but the twin was still the right call.)
 
 Better plan: a **digital twin**. Everything the screen shows (mode, network count, dBm, percent, label) is data the bridge already has. So the bridge can redraw the same screen in Python and publish it. No extra serial traffic, it works with the fake ESP32, and it always matches the real screen. Streaming the real framebuffer could be a stretch goal later.
 
@@ -455,6 +591,8 @@ Better plan: a **digital twin**. Everything the screen shows (mode, network coun
 | 8 | Signal Hunter panel | done |
 | 9 | Two-way commands | done |
 | 10 | Firmware on the real ESP32 | done |
-| 11 | Swap in real hardware | next |
-| 12 | Auto-tagged moments | |
-| 13 | README, demo, write-up, registry PR | |
+| 11 | Swap in real hardware | done |
+| 12 | Demo recording + channel hop fix | done |
+| 13 | README, demo video, write-up | next |
+| | Signal Hunter rebuilds tracking state from `/esp32/cmd_log` in replays | idea |
+| | Auto-tagged moments (finding interesting moments in a recording automatically) | cut for now, maybe later |
