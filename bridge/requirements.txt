@@ -10,3 +10,6 @@ pyserial>=3.5
 pillow>=11.0
 # Reads frames from a real USB webcam
 opencv-python>=4.10
+
+#reads wifi names from .env file
+python-dotenv

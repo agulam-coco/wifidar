@@ -5,6 +5,9 @@ touching the logic in the other files.
 """
 
 import os
+from dotenv import load_dotenv
+
+load_dotenv()  # reads .env into os.environ
 
 # --- Serial connection to the ESP32 ---
 # Must match Serial.begin() in the firmware
