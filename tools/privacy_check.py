@@ -17,6 +17,10 @@ from mcap.reader import make_reader
 # Hashed IDs (net-xxxxxx) don't match, which is the point.
 MAC_PATTERN = re.compile(rb"(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}")
 
+# Image payloads are compressed binary, so short text matches there are
+# random coincidences. Text in a picture is pixels, not bytes, so these
+# need a visual check instead (watch the replay).
+IMAGE_SCHEMAS = {"foxglove.CompressedImage", "foxglove.RawImage"}
 
 def main():
     parser = argparse.ArgumentParser(description="Check an MCAP file for private data.")
@@ -34,7 +38,9 @@ def main():
 
     with open(args.path, "rb") as f:
         # iter_messages handles decompression, so this sees the real bytes
-        for _schema, channel, message in make_reader(f).iter_messages():
+        for schema, channel, message in make_reader(f).iter_messages():
+            if schema is not None and schema.name in IMAGE_SCHEMAS:
+                continue
             hits = set(MAC_PATTERN.findall(message.data))
             hits.update(text for text in forbidden if text in message.data)
             if hits:
