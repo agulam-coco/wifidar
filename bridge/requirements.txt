@@ -13,3 +13,5 @@ opencv-python>=4.10
 
 #reads wifi names from .env file
 python-dotenv
+
+mcap>=1.2          # reading recordings back (tools/privacy_check.py)
