@@ -29,6 +29,7 @@ from foxglove.messages import (
     SceneUpdate,
     SpherePrimitive,
     TextPrimitive,
+    Timestamp,
     Vector3,
 )
 
@@ -111,6 +112,9 @@ def text_label(x: float, y: float, z: float, text: str,
 def base_transform() -> FrameTransform:
     """Place frame 'base' (you) at the center of 'world', not rotated."""
     return FrameTransform(
+        # Without this the timestamp defaults to 0 (Jan 1, 1970), and Foxglove
+        # rejects it as invalid. Same bug as the 1969 Log messages in Step 5.
+        timestamp=Timestamp.now(),
         parent_frame_id="world",
         child_frame_id="base",
         translation=Vector3(x=0, y=0, z=0),
