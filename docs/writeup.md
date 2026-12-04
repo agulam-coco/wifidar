@@ -12,15 +12,11 @@ This write-up covers how each idea actually came about, including the parts that
 
 ## Where it started
 
-I'd been looking into Foxglove, a tool robotics teams use to look at their robot's data. Camera feeds, lidar, GPS, motor readings, all lined up on one timeline so you can replay what happened and figure out why the robot did what it did.
+I'd been looking into Foxglove and wanted to build something on top of it. 
 
-I wanted to build something real on top of it. Not a tutorial, something that showed I actually understood how it works.
-
-My first idea was pretty basic: an ESP32 sends its temperature to Foxglove and a custom panel shows it. Then I realized Foxglove's built-in Plot panel already does that. A custom panel that shows one number isn't really saying anything.
+My first idea was pretty basic: an ESP32 sends its temperature to Foxglove and a custom panel shows it. Then I realized Foxglove's built-in Plot panel already does that. 
 
 Next I looked at Foxglove's AI agent features, since I'd already built a physical approve/deny button for AI agents at a hackathon. But that needed a paid or academic plan, and I wanted something anyone could clone and run for free.
-
-So the constraint was: free tools, hardware I already had, and something that actually uses Foxglove the way it's meant to be used.
 
 ## The idea
 
@@ -31,10 +27,6 @@ I don't have a lidar. But I do have an ESP32 with a screen, and every ESP32 has 
 So: **what if Wi-Fi was the sensor?**
 
 Scan the networks, and Foxglove draws a live 3D radar of the Wi-Fi around you, the same way it would draw a robot's lidar.
-
-Then the part I was most excited about: making it **two-way**. Most hobby projects only send data into a dashboard. Real robot tools also send commands back out. Click a network in Foxglove, and the ESP32's screen turns into a finder that fills up as you get closer to it.
-
-I called it **wifidar**, Wi-Fi + lidar/radar.
 
 ## How it fits together
 
@@ -50,9 +42,9 @@ Three pieces, and each one only does its own job. The firmware scans and draws i
 
 ## Building without hardware first
 
-The first thing I built wasn't for the ESP32 at all. It was a **fake ESP32** in Python.
+The first thing I built was a **fake ESP32** in Python.
 
-The real ESP32 just sends lines of text over USB. So I wrote a fake one that sends the exact same lines, with signals that drift up and down like you're walking around. The bridge can't tell the difference.
+The real ESP32 just sends lines of text over USB. So I wrote a fake one that sends the exact same lines, with signals that drift up and down like you're walking around. 
 
 That meant I could build and test the whole laptop side before touching hardware. When the real board was ready, none of the laptop side had to change. The real serial port has the same three methods as the fake (`readline`, `write`, `close`), so swapping them was one line. Anyone can still run the whole thing with `--fake` and no hardware.
 
@@ -68,7 +60,7 @@ Later I wrote a small tool that reads a whole recording and flags any raw hardwa
 
 At one point Foxglove's Log panel was just empty. The bridge sends a "connected" message the second it starts, which was before Foxglove had connected. Live viewers only get messages sent *after* they start listening, so that message was gone.
 
-The fix was a listener that notices when someone starts watching the log and resends the last 20 events. Small bug, but it made the difference between live streaming and recording click for me.
+The fix was a listener that notices when someone starts watching the log and resends the last 20 events.\
 
 ## The radar
 
@@ -84,7 +76,7 @@ Getting there meant learning how robots describe space. Every shape lives in a c
 
 ## Recording everything
 
-The bridge records every session to an MCAP file, Foxglove's format for robot recordings. Open the file later and you get a timeline: drag it and every panel jumps to the same moment.
+The bridge records every session to an MCAP file, Foxglove's format for robot recordings.
 
 ![Replaying the demo recording](images/step5-replay.png)
 
@@ -94,7 +86,7 @@ Along the way I found my log messages all claimed to be from **December 31, 1969
 
 ![My Logitech C920](images/webcam-c920-lit.jpg)
 
-This idea came from just looking around my desk. I had a Logitech webcam sitting there, and I started thinking about how real robots are set up. They don't only log numbers. They put cameras right next to the sensors, so when something weird shows up in the data, you can see what was actually happening.
+This idea came from just looking around my desk. I had a Logitech webcam sitting there, and I started thinking about how real robots are set up. They don't only log numbers. They put cameras next to the sensors, so when something weird comes up, you can see what was happening visually.
 
 Foxglove already lines up every topic by time. So with a camera, scrubbing through a recording shows the radar, the graphs, and what the camera saw, all from the same moment.
 
@@ -104,17 +96,15 @@ I wanted to test the camera the same way I tested the ESP32: with a fake first. 
 
 ![The fake camera next to the radar](images/step6-fake-cam.png)
 
-Because it's predictable, frame 120 always looks the same. If frames drop or lag, I'd see it right away instead of guessing.
+Because it's predictable, frame 120 always looks the same. If frames drop or lag, I'd see it right away.
 
-Then I switched to the real webcam with one flag. The first thing I did was point it at my own laptop with Foxglove open, so the camera feed showed Foxglove showing the camera feed, forever. Fun, but for the real demo I aimed it straight down at the board instead.
+Then I switched to the real webcam with one flag. The first thing I did was point it at my own laptop with Foxglove open, so the camera feed showed Foxglove showing the camera feed, forever. 
 
 ## A digital twin of the screen
 
-I also wanted Foxglove to show **what the ESP32's screen was showing** at each moment. My first plan was to stream the actual pixels. I did the math assuming a 115200 baud serial link and got about 10 seconds per frame, so I dropped it.
+I also wanted Foxglove to show **what the ESP32's screen was showing** at each moment.
 
-That math turned out to be wrong. The ESP32-C3's built-in USB ignores the baud rate and runs much faster. But the decision held up for better reasons: the display library only keeps 24 rows of the screen in memory at a time, so there's no full frame to send, and streaming pixels would fight the scan data for the same USB link.
-
-So the bridge builds a **digital twin** instead. Everything the screen shows (the mode, the signal strength, the network name) is data the bridge already has, so it redraws the same screen in Python and publishes it. No extra traffic, it works with the fake ESP32 too, and it matches the real screen.
+The bridge builds a **digital twin**. Everything the screen shows (the mode, the signal strength, the network name) is data the bridge already has, so it redraws the same screen in Python and publishes it. No extra traffic, it works with the fake ESP32 too, and it matches the real screen.
 
 ![Real screen next to the twin](images/step10c-screen-vs-twin.jpg)
 
@@ -128,7 +118,7 @@ Clicking Track sends a message from Foxglove, over the WebSocket, to the bridge,
 
 Two details I liked figuring out:
 - When you open a recording, there's nothing live to send commands to. Foxglove doesn't even give the panel a way to publish, so the panel checks for that, grays out the buttons, and says "replay, tracking off."
-- Every command also gets logged to its own topic, so a replay shows exactly when I clicked. That ended up mattering more than I expected (see the tools below).
+- Every command also gets logged to its own topic, so a replay shows exactly when I clicked. 
 
 ## The real firmware
 
@@ -137,7 +127,7 @@ I wrote the firmware in C with ESP-IDF, Espressif's own framework, instead of Ar
 It's split into small files with one job each: one for USB, one for scanning, one for building JSON messages, one for reading commands, one for the screen. A few things I had to get right in C that Python never made me think about:
 - **Never writing past the end of a buffer.** A crowded building can have so many networks that the scan message won't fit. The firmware checks space on every write and drops networks that don't fit, so the JSON always stays valid.
 - **Network names are untrusted input.** They come from strangers' routers and can contain quotes or weird bytes, so they get escaped.
-- **Two tasks, one shared thing.** Commands arrive on their own FreeRTOS task and get handed to the main loop through a queue, same pattern as the bridge, just in C. The screen library runs on its own task too, so every screen update takes a lock.
+- **Two tasks, one shared thing.** Commands arrive on their own FreeRTOS task and get handed to the main loop through a queue. The screen library runs on its own task too, so every screen update takes a lock.
 
 ![The real board scanning](images/step11-esp32-scan.jpg)
 
@@ -161,8 +151,6 @@ The fix: after every third miss in a row, the board sweeps every channel for the
 
 ![Both covers and both recoveries](images/step12-drop-and-recover.png)
 
-That's my favorite bug from the project, because it's the kind you only find by actually using the thing.
-
 ## Tools for recordings
 
 Two small scripts came out of making the demo file:
@@ -179,7 +167,5 @@ Two small scripts came out of making the demo file:
 ## What's next
 
 - Signal Hunter rebuilding its tracking state from the command log in replays
-- A README that gets anyone running in 30 seconds with `--fake`, or replaying the demo with no hardware at all
-- A short demo video
 
 ![Everything I used](images/step12-parts.jpg)
