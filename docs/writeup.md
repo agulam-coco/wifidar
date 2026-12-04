@@ -1,8 +1,3 @@
----
-title: "wifidar: Wi-Fi as a robot sensor"
-status: v1 done, demo video coming
----
-
 # wifidar
 
 **Wi-Fi as a robot sensor, with Foxglove as two-way mission control.**
