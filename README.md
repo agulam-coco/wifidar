@@ -6,6 +6,8 @@ An ESP32 with a round screen scans the Wi-Fi around it. A Python bridge streams 
 
 ![Covering a phone hotspot with a metal tin: the board, the screen twin, the panel, and the plot all drop together](docs/images/tin-drop.gif)
 
+[Watch the 45 second demo](https://youtu.be/UcQN6eCAio8)
+
 *Tracking my phone's hotspot. Covering it with a metal tin drops the signal from about -25 dBm to -65, and the real screen (seen by the webcam, left), its twin (middle), Signal Hunter, and the plot all follow it down and back up.*
 
 ## What it does
