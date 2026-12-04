@@ -28,7 +28,7 @@ type TrackMessage = {
     id: string;
     label: string;
     rssi: number;
-    raw_rssi: number;
+    raw_rssi?: number; // left out when the network was missed this scan
     percent: number;
     found: boolean;
 };

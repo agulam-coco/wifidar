@@ -22,6 +22,7 @@ MAC_PATTERN = re.compile(rb"(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}")
 # need a visual check instead (watch the replay).
 IMAGE_SCHEMAS = {"foxglove.CompressedImage", "foxglove.RawImage"}
 
+
 def main():
     parser = argparse.ArgumentParser(description="Check an MCAP file for private data.")
     parser.add_argument("path", help="MCAP file to scan")

@@ -10,16 +10,22 @@ from dotenv import load_dotenv
 load_dotenv()  # reads .env into os.environ
 
 # --- Serial connection to the ESP32 ---
-# Must match Serial.begin() in the firmware
+# The ESP32-C3's built-in USB ignores the baud rate, but pyserial still
+# needs a value. 115200 is the standard default.
 SERIAL_BAUD = 115200
+# USB vendor ID for Espressif chips. Used to find the ESP32's port automatically.
+ESPRESSIF_USB_VID = 0x303A
 
 # --- Foxglove connection ---
 # Foxglove's default WebSocket port. The app connects to ws://localhost:<WS_PORT>
 WS_PORT = 8765
 
 # --- Privacy ---
-# Comma-separated, set in your shell so your network name never ends up in git:
-#     export WIFIDAR_MY_NETWORKS="Home Wifi,Jason's iPhone"
+# Your own networks, comma-separated. These show their real name; every
+# other network gets a hashed ID. Set it in .env (copy .env.example) or
+# in your shell, so your network name never ends up in git:
+#     WIFIDAR_MY_NETWORKS=Home Wifi,wifidar-beacon
+# iPhone names use a curly apostrophe (’), so copy the name exactly.
 # Falls back to the fake ESP32's network name when it isn't set.
 MY_NETWORKS = {
     name.strip()
@@ -61,10 +67,3 @@ SCREEN_TOPIC = "/esp32/screen"
 # --- Commands from Foxglove ---
 # Topic the Signal Hunter panel publishes commands on
 COMMAND_TOPIC = "/esp32/cmd"
-
-# --- Serial connection to the ESP32 ---
-# The ESP32-C3's built-in USB ignores the baud rate, but pyserial still
-# needs a value. 115200 is the standard default.
-SERIAL_BAUD = 115200
-# USB vendor ID for Espressif chips. Used to find the ESP32's port automatically.
-ESPRESSIF_USB_VID = 0x303A

@@ -11,11 +11,11 @@ Topics published:
     /camera/webcam  CompressedImage camera frames, real or fake
     /esp32/screen   CompressedImage what the ESP32's screen is showing (digital twin)
     /log            Log             human-readable events for Foxglove's Log panel
-    
-Topics received (published by the Signal Hunter panel):
-    /esp32/cmd      JSON            {"action": "track", "id": ...} or {"action": "stop"}
     /esp32/cmd_log  JSON            every command sent to the ESP32, for replays
 
+Topics received (published by the Signal Hunter panel):
+    /esp32/cmd      JSON            {"action": "track", "id": ...} or {"action": "stop"}
+    
 Usage:
     python bridge.py                             real ESP32, port found automatically
     python bridge.py --port /dev/cu.usbmodem101  real ESP32 on a specific port
@@ -155,6 +155,7 @@ class BridgeListener(ServerListener):
         except ValueError:
             pass  # not valid JSON, ignore it
 
+
 # ---------- Screen twin ----------
 
 def publish_screen(png: bytes) -> None:
@@ -165,6 +166,7 @@ def publish_screen(png: bytes) -> None:
         data=png,
         format="png",
     ))
+    
     
 # ---------- Message handlers ----------
 
@@ -225,6 +227,7 @@ def handle_track(message: dict) -> None:
         found=message["found"],
     ))
 
+
 def send_queued_commands(device) -> None:
     """Send any commands from Foxglove down to the ESP32."""
     while not commands.empty():
@@ -248,6 +251,7 @@ def send_queued_commands(device) -> None:
 
         else:
             log_event(f"Unknown command: {command}", LogLevel.Warning)
+            
             
 def handle_line(raw: bytes) -> None:
     """Parse one line from the ESP32 and route it by message type."""
@@ -329,23 +333,22 @@ def main() -> None:
         recording = foxglove.open_mcap(str(record_path), allow_overwrite=True)
         log_event(f"Recording to {record_path.name}")
 
-    
+    # Everything that can fail goes inside try, so finally always cleans up.
+    # Without this, a missing ESP32 would exit before the recording is closed.
     camera_thread = None
     device = None
-
     try:
         # Start the camera on its own thread so it never waits on the ESP32
-        camera_thread = None
         if args.camera != "none":
             source = camera.FakeWebcam() if args.camera == "fake" else camera.Webcam(args.camera_index)
             camera_thread = camera.CameraPublisher(source)
             camera_thread.start()
             log_event(f"Camera started: {args.camera}")
-    
+
         device = open_device(args)
         print(f"In Foxglove: Open connection > Foxglove WebSocket > ws://localhost:{config.WS_PORT}")
         print("Press Ctrl+C to stop.")
-            
+
         while True:
             if listener.resend_events.is_set():
                 listener.resend_events.clear()
@@ -359,22 +362,18 @@ def main() -> None:
     except serial.SerialException as error:
         # The ESP32 was unplugged or reset mid-run. Stop cleanly so the recording still saves.
         log_event(f"Lost connection to the ESP32: {error}", LogLevel.Error)
-    
     finally:
         # Stop the camera before closing the recording, so no frames
         # get logged after the file is closed
         if camera_thread is not None:
             camera_thread.stop()
-        
         if device is not None:
             device.close()
-            
         if recording is not None:
             # Writes the MCAP index. Skipping this can leave a broken file.
             recording.close()
             print(f"Saved {record_path}")
         server.stop()
-
 
 if __name__ == "__main__":
     main()

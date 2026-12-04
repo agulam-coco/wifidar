@@ -2,11 +2,12 @@
 
 The ESP32 draws its screen from data the bridge already has (mode,
 network count, signal strength, label). So instead of streaming the
-real framebuffer over serial (about 10 seconds per frame at 115200
-baud), the bridge redraws the same screen here and publishes it.
+real framebuffer over USB, the bridge redraws the same screen here and
+publishes it. (LVGL only keeps 24 rows of pixels in memory at a time,
+so there's no full frame to send anyway.)
 
-The layout mirrors the firmware's drawScanScreen() and
-drawFinderScreen(). If one changes, change the other.
+The layout mirrors build_scan_view() and build_finder_view() in the
+firmware's display.c. If one changes, change the other.
 
 Run this file directly to save sample images of both screens:
     python screen.py
@@ -26,14 +27,14 @@ CENTER = SIZE // 2
 # circles and arcs, so shrinking a big drawing is how we get smooth edges.
 SCALE = 3
 
-# Colors (red, green, blue), matching TFT_eSPI's built-in colors
+# Colors (red, green, blue), the same values as the COLOR_* defines in display.c
 BLACK = (0, 0, 0)
-BEZEL = (40, 40, 44)          # area outside the round glass
+BEZEL = (40, 40, 44)          # area outside the round glass (twin only)
 WHITE = (255, 255, 255)
-LIGHT_GREY = (198, 195, 198)  # TFT_LIGHTGREY
-DARK_GREY = (123, 125, 123)   # TFT_DARKGREY
-DARK_GREEN = (0, 125, 0)      # TFT_DARKGREEN
-GREEN = (0, 255, 0)           # TFT_GREEN
+LIGHT_GREY = (198, 195, 198)  # COLOR_LIGHT_GREY 0xC6C3C6
+DARK_GREY = (123, 125, 123)   # COLOR_DARK_GREY  0x7B7D7B
+DARK_GREEN = (0, 125, 0)      # COLOR_DARK_GREEN 0x007D00
+GREEN = (0, 255, 0)           # COLOR_GREEN      0x00FF00
 
 
 def rssi_to_percent(rssi: float) -> int:
@@ -43,7 +44,7 @@ def rssi_to_percent(rssi: float) -> int:
 
 
 def strength_color(percent: int) -> tuple[int, int, int]:
-    """0% red, 50% yellow, 100% green, same as the firmware's strengthColor()."""
+    """0% red, 50% yellow, 100% green, same as strength_color() in display.c."""
     if percent < 50:
         return (255, round(percent * 255 / 50), 0)
     return (round(255 - (percent - 50) * 255 / 50), 255, 0)
@@ -112,7 +113,7 @@ class ScreenTwin:
               font: ImageFont.FreeTypeFont, color: tuple) -> None:
         """Text centered horizontally on the screen and vertically on y."""
         # anchor="mm" means (x, y) is the middle of the text,
-        # same idea as setTextDatum(MC_DATUM) in the firmware
+        # same idea as LV_ALIGN_CENTER in display.c
         draw.text((CENTER * SCALE, y * SCALE), text, font=font, fill=color, anchor="mm")
 
     def _finish(self, image: Image.Image) -> bytes:
