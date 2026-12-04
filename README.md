@@ -4,7 +4,7 @@
 
 An ESP32 with a round screen scans the Wi-Fi around it. A Python bridge streams every scan into [Foxglove](https://foxglove.dev) as a live 3D radar, plots, a camera feed, and a digital twin of the device's screen. A custom Foxglove panel, **Signal Hunter**, sends commands back down to the board, which turns its screen into a hot/cold finder for one network. Every session is recorded to MCAP so you can replay it later.
 
-![Covering a phone hotspot with a metal tin: the board, the screen twin, the panel, and the plot all drop together](docs/images/step12-tin-drop.png)
+![Covering a phone hotspot with a metal tin: the board, the screen twin, the panel, and the plot all drop together](docs/images/tin-drop.gif)
 
 *Tracking my phone's hotspot. Covering it with a metal tin drops the signal from about -25 dBm to -65, and the real screen (seen by the webcam, left), its twin (middle), Signal Hunter, and the plot all follow it down and back up.*
 
