@@ -75,8 +75,8 @@ uint16_t scanner_scan_all(wifi_ap_record_t *records, uint16_t max)
 bool scanner_scan_one(const uint8_t bssid[6], uint8_t channel, int *rssi_out)
 {
     wifi_scan_config_t scan_config = {
-        .bssid = (uint8_t *)bssid,  // only report this one access point
-        .channel = channel,         // only listen on its channel
+        .bssid = (uint8_t *)bssid, // only report this one access point
+        .channel = channel,        // only listen on its channel
         .show_hidden = true,
         .scan_type = WIFI_SCAN_TYPE_ACTIVE,
         .scan_time.active = {
@@ -86,7 +86,8 @@ bool scanner_scan_one(const uint8_t bssid[6], uint8_t channel, int *rssi_out)
     };
 
     esp_err_t err = esp_wifi_scan_start(&scan_config, true);
-    if (err != ESP_OK) {
+    if (err != ESP_OK)
+    {
         ESP_LOGW(TAG, "track scan failed: %s", esp_err_to_name(err));
         return false;
     }
@@ -94,15 +95,19 @@ bool scanner_scan_one(const uint8_t bssid[6], uint8_t channel, int *rssi_out)
     wifi_ap_record_t record;
     uint16_t count = 1;
     err = esp_wifi_scan_get_ap_records(&count, &record);
-    if (err != ESP_OK || count == 0) {
-        return false;  // didn't hear it this time
+    if (err != ESP_OK || count == 0)
+    {
+        return false; // didn't hear it this time
     }
 
     // Double-check it's the right one before trusting the reading
-    if (memcmp(record.bssid, bssid, 6) != 0) {
+    if (memcmp(record.bssid, bssid, 6) != 0)
+    {
         return false;
     }
 
     *rssi_out = record.rssi;
+    *channel_out = record.primary; // channel the access point was seen on
+
     return true;
 }

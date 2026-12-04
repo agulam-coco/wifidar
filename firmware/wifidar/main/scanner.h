@@ -18,8 +18,9 @@ void scanner_init(void);
  */
 uint16_t scanner_scan_all(wifi_ap_record_t *records, uint16_t max);
 
-/**
- * Look for one access point on one channel, using a short scan.
- * Returns true and sets *rssi_out if it was found.
+/*
+ * Scan for one access point.
+ * channel 0 scans every channel (about 1.5 s); any other value scans just that one.
+ * Returns true if found, and fills in its RSSI and the channel it was seen on.
  */
-bool scanner_scan_one(const uint8_t bssid[6], uint8_t channel, int *rssi_out);
+bool scanner_scan_one(const uint8_t bssid[6], uint8_t channel, int *rssi_out, uint8_t *channel_out);
