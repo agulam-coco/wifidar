@@ -534,6 +534,17 @@ real readings.
 silently doesn't load. And iPhone names use a curly apostrophe (`’`), not
 the straight one I typed, so the names never matched.
 
+**The 1969 bug, again.** The 3D panel had a red error on Transforms
+the whole project, and I assumed it was about my camera frames. It
+said *"Failed to process transform message on topic /tf: timestamp:
+Invalid input,"* and listed `base` with an age of 498987 hours (about
+57 years). Same mistake as the Log messages back in Step 5: I never set
+`timestamp` on the `FrameTransform`, so it defaulted to 0, which is
+1970. One line, `timestamp=Timestamp.now()`, and the error was gone.
+The radar had been drawing fine the whole time, which is why I never
+looked closely. (I also checked the camera frames afterward: no errors
+there, so they were never the problem.)
+
 **Something replay showed me.** When I played `demo_walk.mcap` back,
 Signal Hunter showed the network list the whole time instead of the
 tracking card. The panel only knows it's tracking because I clicked

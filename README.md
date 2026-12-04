@@ -122,6 +122,7 @@ The ESP32 sends one line of JSON per scan over USB. The bridge hashes the hardwa
 
 - **[Write-up](docs/writeup.md):** how the idea came about and what I learned
 - **[Devlog](docs/devlog.md):** step-by-step notes, including everything that broke
+- **[Friction log](docs/friction-log.md):** rough edges I hit building on Foxglove, with workarounds and suggestions
 
 ## License
 
