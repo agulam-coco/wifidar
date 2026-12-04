@@ -1,0 +1,141 @@
+{
+  "configById": {
+    "Image!2dl6vr3": {
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 60,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false,
+      "imageMode": {
+        "imageTopic": "/camera/webcam"
+      }
+    },
+    "Image!4fcf092": {
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 60,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {},
+      "layers": {},
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "synchronize": false,
+      "imageMode": {
+        "imageTopic": "/esp32/screen"
+      }
+    },
+    "signal-hunter.Signal Hunter!4bupm9a": {},
+    "Plot!3iae5ux": {
+      "paths": [
+        {
+          "timestampMethod": "receiveTime",
+          "value": "/wifi/tracked.rssi",
+          "enabled": true,
+          "color": "#4e98e2",
+          "id": "f4adfda2-eecc-4661-813d-25f6316fa6cf",
+          "label": ""
+        },
+        {
+          "timestampMethod": "receiveTime",
+          "value": "/wifi/tracked.raw_rssi",
+          "enabled": true,
+          "color": "#f5774d",
+          "id": "6d6de420-7b0d-4e2b-883b-bbfc86edbf7c"
+        }
+      ],
+      "minYValue": -90,
+      "maxYValue": -20,
+      "timeWindowMode": "sliding",
+      "followingViewWidth": 30,
+      "playbackBarPosition": "right",
+      "xAxisDisplayMethod": "relative"
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "first": {
+      "direction": "row",
+      "first": "Image!2dl6vr3",
+      "second": {
+        "direction": "row",
+        "first": "Image!4fcf092",
+        "second": "signal-hunter.Signal Hunter!4bupm9a",
+        "splitPercentage": 58.678756476683944
+      },
+      "splitPercentage": 49.5697074010327
+    },
+    "second": "Plot!3iae5ux",
+    "direction": "column",
+    "splitPercentage": 63.905325443786985
+  }
+}
