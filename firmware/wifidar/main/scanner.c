@@ -72,11 +72,11 @@ uint16_t scanner_scan_all(wifi_ap_record_t *records, uint16_t max)
     return count;
 }
 
-bool scanner_scan_one(const uint8_t bssid[6], uint8_t channel, int *rssi_out)
+bool scanner_scan_one(const uint8_t bssid[6], uint8_t channel, int *rssi_out, uint8_t *channel_out)
 {
     wifi_scan_config_t scan_config = {
         .bssid = (uint8_t *)bssid, // only report this one access point
-        .channel = channel,        // only listen on its channel
+        .channel = channel,        // its last known channel, or 0 for every channel
         .show_hidden = true,
         .scan_type = WIFI_SCAN_TYPE_ACTIVE,
         .scan_time.active = {
