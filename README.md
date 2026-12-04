@@ -32,7 +32,9 @@ python bridge/bridge.py --fake --camera fake
 
 Then in Foxglove: **Open connection → Foxglove WebSocket → `ws://localhost:8765`**.
 
-Add a **3D** panel to see the radar, or import the layout in `foxglove/wifidar-layout.json` (layout menu in the top bar → **Import from file**).
+Then import the layout: layout menu in the top bar → **Import from file** → `foxglove/wifidar-overview.json`. You'll get the radar, Signal Hunter, the Log, and a plot that fills in when you track a network.
+
+![The overview layout running on the fake ESP32](docs/images/overview-fake.png)
 
 Each run saves a recording to `recordings/`. Add `--no-record` to stream live only.
 
@@ -41,7 +43,7 @@ Each run saves a recording to `recordings/`. Add `--no-record` to stream live on
 `recordings/demo_walk.mcap` is a real session with the board: tracking my phone, covering it twice, and watching it recover.
 
 1. Open it in Foxglove (drag the file into the app).
-2. Import `foxglove/wifidar-layout.json` for the same view I used.
+2. Import `foxglove/wifidar-demo.json` for the same view I used: the webcam, the screen twin, Signal Hunter, and the plot.
 3. Drag the timeline. The camera, the screen twin, and the plot all move together.
 
 ## Add Signal Hunter (the custom panel)
@@ -111,7 +113,7 @@ The ESP32 sends one line of JSON per scan over USB. The bridge hashes the hardwa
 | `firmware/` | ESP32 firmware (ESP-IDF, C) |
 | `bridge/` | Python bridge between the ESP32 and Foxglove, plus the fake ESP32 |
 | `extension/` | Signal Hunter, a custom Foxglove panel (TypeScript, React) |
-| `foxglove/` | exported Foxglove layout |
+| `foxglove/` | Foxglove layouts: `wifidar-overview.json` for live, `wifidar-demo.json` for the replay |
 | `recordings/` | `demo_walk.mcap`, a sample recording |
 | `tools/` | `privacy_check.py` (scan a recording for leaked addresses) and `trim_recording.py` (cut a recording to the interesting part) |
 | `docs/` | devlog, write-up, and images |
