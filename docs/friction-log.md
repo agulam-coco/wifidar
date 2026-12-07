@@ -72,5 +72,3 @@ Same root cause, two different panels, two different symptoms, and neither said 
 **Suggestion:** only save settings the panel actually uses, or skip defaults in exports.
 
 ---
-
-Thanks for building a tool that was this fun to build on. Most of the time I spent on wifidar went into my own project, not into fighting the tooling.
