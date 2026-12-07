@@ -17,7 +17,7 @@ Before the rough edges, the parts that felt great:
 
 ---
 
-## 1. Unset `timestamp` fields default to 0, and it bit me twice
+## 1. Unset `timestamp` fields default to 0
 
 **What I did:** created messages without setting their `timestamp` field, first a `Log`, later a `FrameTransform`.
 
